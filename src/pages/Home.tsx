@@ -17,7 +17,8 @@ const BENEFITS = [
 export default function Home() {
   const [featured, setFeatured] = useState<Product[]>([]);
   const [latest, setLatest] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [heroImage, setHeroImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [categoryError, setCategoryError] = useState('');
@@ -61,7 +62,12 @@ export default function Home() {
         ]);
         const firstProductError = f.error ?? l.error;
         if (firstProductError) setProductError(firstProductError.message);
-        if (c.error) setCategoryError(c.error.message);
+        if (c.error) {
+          setCategoryError(c.error.message);
+          setCategories(FALLBACK_CATEGORIES);
+        } else {
+          setCategories(c.data?.length ? c.data : FALLBACK_CATEGORIES);
+        }
         if (newProducts.error) {
           console.error('Could not load curated homepage products:', newProducts.error.message);
           setLatest(l.data ?? []);
@@ -89,12 +95,13 @@ export default function Home() {
           setLatest([]);
         }
         setFeatured(f.data ?? []);
-        if (!c.error && c.data?.length) setCategories(c.data);
       } catch (loadError) {
         const message = getErrorMessage(loadError, 'Không tải được dữ liệu cửa hàng.');
         setProductError(message);
         setCategoryError(message);
+        setCategories(FALLBACK_CATEGORIES);
       } finally {
+        setCategoriesLoading(false);
         setLoading(false);
       }
     })();
@@ -163,7 +170,11 @@ export default function Home() {
           <h2 className="mt-1 font-serif text-3xl font-bold text-stone-900">Bạn muốn trồng gì hôm nay?</h2>
         </div>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
+          {categoriesLoading
+            ? [...Array(4)].map((_, index) => (
+              <div key={index} className="aspect-[4/3] animate-pulse rounded-2xl bg-stone-200" />
+            ))
+            : categories.map((c) => (
             <Link
               key={c.id}
               to={`/danh-muc/${c.slug}`}
