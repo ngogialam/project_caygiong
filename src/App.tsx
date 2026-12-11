@@ -11,6 +11,7 @@ import ProductDetail from '@/pages/ProductDetail';
 import Cart from '@/pages/Cart';
 import About from '@/pages/About';
 import Contact from '@/pages/Contact';
+import SearchResults from '@/pages/SearchResults';
 import AdminLogin from '@/pages/admin/AdminLogin';
 import AdminLayout from '@/pages/admin/AdminLayout';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
@@ -41,6 +42,7 @@ function Storefront() {
           <Route path="/gio-hang" element={<Cart />} />
           <Route path="/gioi-thieu" element={<About />} />
           <Route path="/lien-he" element={<Contact />} />
+          <Route path="/tim-kiem" element={<SearchResults />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, Phone, ShoppingBag, TreeDeciduous, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Phone, Search, ShoppingBag, TreeDeciduous, X } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { FALLBACK_CATEGORIES } from '@/lib/categories';
 import { supabase, type Category } from '@/lib/supabase';
@@ -8,11 +8,26 @@ import { supabase, type Category } from '@/lib/supabase';
 export default function Header() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES);
   const location = useLocation();
+  const navigate = useNavigate();
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setSearchOpen(false);
+  }, [location.pathname]);
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = searchTerm.trim();
+    if (!query) return;
+    setOpen(false);
+    setSearchOpen(false);
+    navigate(`/tim-kiem?q=${encodeURIComponent(query)}`);
+  }
 
   useEffect(() => {
     let active = true;
@@ -85,7 +100,7 @@ export default function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={                  `whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-green-50 text-green-700'
                       : 'text-stone-700 hover:bg-green-50 hover:text-green-700'
@@ -98,6 +113,15 @@ export default function Header() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((current) => !current)}
+              aria-label={searchOpen ? 'Đóng tìm kiếm' : 'Tìm kiếm sản phẩm'}
+              aria-expanded={searchOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-stone-700 transition-colors hover:bg-green-50 hover:text-green-700"
+            >
+              {searchOpen ? <X size={20} /> : <Search size={20} />}
+            </button>
             <Link
               to="/gio-hang"
               className="relative flex h-10 w-10 items-center justify-center rounded-full text-stone-700 transition-colors hover:bg-green-50 hover:text-green-700"
@@ -121,7 +145,7 @@ export default function Header() {
         </div>
 
         {open && (
-          <nav className="border-t border-stone-100 bg-white px-4 py-2 lg:hidden">
+          <nav className="border-t border-stone-100 bg-white px-4 py-2 xl:hidden">
             {nav.map((item) => (
               <Link
                 key={item.to}
@@ -134,6 +158,30 @@ export default function Header() {
           </nav>
         )}
       </div>
+
+      {searchOpen && (
+        <div className="absolute left-0 right-0 top-full border-b border-stone-200 bg-white shadow-lg">
+          <form onSubmit={handleSearch} className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-4">
+            <label htmlFor="site-product-search" className="sr-only">Tìm sản phẩm</label>
+            <input
+              id="site-product-search"
+              type="search"
+              autoFocus
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Nhập tên cây giống bạn cần tìm..."
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+            />
+            <button
+              type="submit"
+              disabled={!searchTerm.trim()}
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-700 px-4 py-3 text-sm font-semibold text-white hover:bg-green-600 disabled:opacity-50"
+            >
+              <Search size={17} /> Tìm
+            </button>
+          </form>
+        </div>
+      )}
     </header>
   );
 }
