@@ -233,8 +233,8 @@ export default function Home() {
             </Link>
           </div>
           <img
-            src="https://images.pexels.com/photos/10914345/pexels-photo-10914345.jpeg?auto=compress&cs=tinysrgb&w=1200"
-            alt="Cây con khỏe mạnh"
+            src="/nursery-seedlings.jpg"
+            alt="Vườn ươm cây giống đóng bầu"
             className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lg"
           />
         </div>
